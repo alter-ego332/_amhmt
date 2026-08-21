@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>body{margin:0;background:#1a0c2b;display:flex;gap:20px;padding:14px}
+canvas{image-rendering:pixelated;background:#2a1746;border:1px solid #6b2fa8}</style>
+</head><body>
+<script src="../js/util.js"></script>
+<script src="../js/assets.data.js"></script>
+<script src="../js/chibi.js"></script>
+<script>
+MK.Chibi.build().then(() => {
+  const a = new MK.Chibi.Actor();
+  a.alpha = 1; a.setClip('hold');
+  [3, 2].forEach(sc => {
+    const c = document.createElement('canvas');
+    c.width = 150 * sc; c.height = 215 * sc;
+    document.body.appendChild(c);
+    const g = c.getContext('2d');
+    a.scale = sc; a.x = c.width / 2; a.y = c.height - 4;
+    a.update(0); a.draw(g);
+  });
+});
+</script></body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+ body{margin:0;background:#1a0c2b;display:flex;gap:24px;align-items:flex-end;
+      padding:24px;font:12px monospace;color:#e9dcff}
+ canvas{image-rendering:pixelated;background:#2a1746;border:1px solid #6b2fa8}
+ figure{margin:0;text-align:center}
+</style></head><body>
+<script src="../js/util.js"></script>
+<script src="../js/assets.data.js"></script>
+<script src="../js/chibi.js"></script>
+<script>
+MK.Chibi.build().then(start);
+function start(){
+function show(src, scale, label){
+  const f=document.createElement('figure');
+  const c=document.createElement('canvas');
+  c.width=src.width*scale; c.height=src.height*scale;
+  const g=c.getContext('2d'); g.imageSmoothingEnabled=false;
+  g.drawImage(src,0,0,c.width,c.height);
+  const cap=document.createElement('figcaption');
+  cap.textContent=label+' '+src.width+'x'+src.height;
+  f.appendChild(c); f.appendChild(cap); document.body.appendChild(f);
+}
+show(MK.Chibi.sprite, 5, 'chibi');
+
+const a=new MK.Chibi.Actor(); a.alpha=1; a.scale=3; a.x=150; a.y=380;
+const stage=document.createElement('canvas'); stage.width=300; stage.height=680;
+document.body.appendChild(stage);
+const sg=stage.getContext('2d');
+a.setClip('hold'); a.scale=3; a.x=150; a.y=660;
+(function loop(){ sg.clearRect(0,0,300,680); a.update(1/60); a.draw(sg); requestAnimationFrame(loop); })();
+}
+</script></body></html>

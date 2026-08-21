@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>✧ Lâu Đài Phép Thuật — dành tặng công chúa Minh Thư ✧</title>
+<meta name="description" content="Một bức chân dung được vẽ lại bằng chính tên của nàng, trong đủ 16.777.216 sắc màu RGB.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== the show ===== -->
+  <canvas id="stage" aria-label="sân khấu phép thuật"></canvas>
+
+  <!-- ===== speech bubble ===== -->
+  <div id="dialogue" class="right">
+    <div class="dlg-inner">
+      <div class="dlg-name">✧ MIU PHÁP SƯ ✧</div>
+      <div class="dlg-text"></div>
+      <div class="dlg-next">▼</div>
+    </div>
+  </div>
+
+  <!-- ===== title card shown once the portrait is rewritten ===== -->
+  <div id="finale">
+    <div class="fin-kicker">chân dung viết bằng tên</div>
+    <div class="fin-name">MINH THƯ</div>
+    <div class="fin-rule"></div>
+    <div class="fin-meta"></div>
+    <div class="fin-hint">rê chuột lên bức tranh · chạm để bắn pháo hoa</div>
+  </div>
+
+  <!-- ===== controls ===== -->
+  <div id="controls">
+    <button id="btn-sound" class="ctl" title="bật / tắt âm thanh">🔊</button>
+    <button id="btn-skip" class="ctl wide" title="xem ngay kết quả">⏭ bỏ qua</button>
+    <button id="btn-compare" class="ctl wide" title="đối chiếu với ảnh gốc">👁 so sánh</button>
+    <button id="btn-zoom" class="ctl wide" title="xem bức tranh ở độ phân giải đầy đủ">🔍 soi tranh</button>
+    <button id="btn-save" class="ctl wide" title="tải bức tranh chữ về máy">💾 lưu ảnh</button>
+    <button id="btn-replay" class="ctl wide" title="diễn lại từ đầu">⟳ diễn lại</button>
+  </div>
+
+  <!-- ===== credits ===== -->
+  <div id="credits">
+    <div class="cr-roll">
+      <div class="cr-crest">✧</div>
+      <div class="cr-show">LÂU ĐÀI PHÉP THUẬT</div>
+      <div class="cr-sub">một màn ảo thuật viết bằng tên</div>
+
+      <div class="cr-block">
+        <div class="cr-role">Ý TƯỞNG · KỊCH BẢN · THỰC HIỆN</div>
+        <div class="cr-name">Minh Quy</div>
+        <div class="cr-alias">aka ruathu2</div>
+      </div>
+
+      <div class="cr-block">
+        <div class="cr-role">HÌNH ẢNH ĐẠI DIỆN</div>
+        <img class="cr-face" id="cr-face-thu" alt="">
+        <div class="cr-name">Công chúa Minh Thư</div>
+      </div>
+
+      <div class="cr-block">
+        <div class="cr-role">DẪN CHUYỆN</div>
+        <img class="cr-face" id="cr-face-miu" alt="">
+        <div class="cr-name">Miu Pháp Sư</div>
+      </div>
+
+      <div class="cr-rule"></div>
+      <div class="cr-thanks">Cảm ơn người đã xem đến tận đây ♥</div>
+    </div>
+  </div>
+
+  <!-- ===== after credit ===== -->
+  <div id="aftercredit">
+    <div class="ac-card">
+      <div class="ac-kicker">· sau phần credit ·</div>
+      <div class="ac-text">Hẹn gặp lại người ở show biểu diễn sắp tới —<br>vào <b>sinh nhật</b> của người.</div>
+      <div class="ac-soon">COMING SOON</div>
+      <div class="ac-star">✧</div>
+    </div>
+  </div>
+
+  <!-- ===== full-resolution viewer ===== -->
+  <div id="viewer">
+    <div class="vw-bar">
+      <span class="vw-title">chân dung viết bằng tên · độ phân giải đầy đủ</span>
+      <span class="vw-meta"></span>
+      <button class="vw-btn" id="vw-fit">vừa màn hình</button>
+      <button class="vw-btn" id="vw-one">1:1 · soi chữ</button>
+      <button class="vw-btn vw-close" id="vw-close">✕</button>
+    </div>
+    <div class="vw-scroll"><canvas id="vw-canvas"></canvas></div>
+    <div class="vw-hint">kéo để di chuyển · lăn chuột để phóng to</div>
+  </div>
+
+  <!-- ===== stage 0: the magic console ===== -->
+  <div id="terminal"></div>
+
+  <script src="js/assets.data.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/terminal.js"></script>
+  <script src="js/room.js"></script>
+  <script src="js/kitty.js"></script>
+  <script src="js/chibi.js"></script>
+  <script src="js/mosaic.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/dialogue.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
