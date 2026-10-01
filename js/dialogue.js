@@ -74,7 +74,7 @@ MK.Dialogue = (function () {
       await wait(opts.hold === undefined ? 1300 : opts.hold);
     },
     say,
-    hide() { ensure(); box.classList.remove('show'); },
+    hide() { ensure(); if (typing) finishTyping(); box.classList.remove('show'); },
     show() { ensure(); box.classList.add('show'); },
     /** park the bubble on the side of the screen the cat is on */
     place(side) {

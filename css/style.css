@@ -14,7 +14,7 @@
   --green:    #8affc1;
   --red:      #ff6f91;
   --paper:    #f6efff;
-  --mono: "Courier New", "DejaVu Sans Mono", "Consolas", monospace;
+  --mono: Consolas, Menlo, "DejaVu Sans Mono", "Liberation Mono", "Roboto Mono", "Courier New", monospace;
 }
 
 * { box-sizing: border-box; }

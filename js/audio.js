@@ -7,6 +7,51 @@ window.MK = window.MK || {};
 MK.Audio = (function () {
   'use strict';
   let ac = null, master = null, enabled = true, ready = false;
+  let musicTimer = null, musicBus = null, musicIndex = 0, musicAt = 0;
+  const musicVoices = new Set();
+  // Happy Birthday, in F major. A music-box arrangement synthesized locally.
+  // [MIDI pitch, beats]; rests separate the four phrases and each repeat.
+  const birthdayNotes = [
+    [60,.75],[60,.25],[62,1],[60,1],[65,1],[64,2],[0,1],
+    [60,.75],[60,.25],[62,1],[60,1],[67,1],[65,2],[0,1],
+    [60,.75],[60,.25],[72,1],[69,1],[65,1],[64,1],[62,2],[0,1],
+    [70,.75],[70,.25],[69,1],[65,1],[67,1],[65,3],[0,5],
+  ];
+
+  function musicNote(pitch, at, duration, gain) {
+    const voice = ac.createOscillator(), envelope = ac.createGain();
+    voice.type = 'sine';
+    voice.frequency.value = 440 * Math.pow(2, (pitch - 69) / 12);
+    envelope.gain.setValueAtTime(.0001, at);
+    envelope.gain.exponentialRampToValueAtTime(gain, at + .015);
+    envelope.gain.exponentialRampToValueAtTime(.0001, at + duration);
+    voice.connect(envelope); envelope.connect(musicBus);
+    musicVoices.add(voice);
+    voice.onended = () => { musicVoices.delete(voice); voice.disconnect(); envelope.disconnect(); };
+    voice.start(at); voice.stop(at + duration + .03);
+  }
+
+  function scheduleBirthday() {
+    if (!ready || !musicBus) return;
+    if (!enabled || document.hidden || ac.state !== 'running') {
+      musicAt = ac.currentTime + .12;
+      return;
+    }
+    musicAt = Math.max(musicAt, ac.currentTime + .025);
+    while (musicAt < ac.currentTime + .45) {
+      const [pitch, beats] = birthdayNotes[musicIndex];
+      if (pitch) {
+        musicNote(pitch + 12, musicAt, Math.max(.55, beats * .65), .34);
+        musicNote(pitch + 24, musicAt, .4, .035);
+        if ([0,7,14,22].includes(musicIndex)) {
+          const chord = musicIndex === 14 ? [53,57,60] : musicIndex === 22 ? [58,62,65] : [53,60,65];
+          chord.forEach(n => musicNote(n, musicAt, 3.4, .055));
+        }
+      }
+      musicAt += beats * .56;
+      musicIndex = (musicIndex + 1) % birthdayNotes.length;
+    }
+  }
 
   function init() {
     if (ready) return;
@@ -66,8 +111,29 @@ MK.Audio = (function () {
   const api = {
     unlock() { init(); resume(); },
     get enabled() { return enabled; },
-    setEnabled(v) { enabled = !!v; if (enabled) { init(); resume(); } },
+    setEnabled(v) {
+      enabled = !!v;
+      if (enabled) { init(); resume(); }
+      if (master) master.gain.setTargetAtTime(enabled ? .22 : 0, ac.currentTime, .03);
+    },
     toggle() { api.setEnabled(!enabled); return enabled; },
+
+    birthday() {
+      api.stopBirthday();
+      init(); if (!ready) return;
+      resume();
+      musicBus = ac.createGain(); musicBus.gain.value = .72; musicBus.connect(master);
+      musicIndex = 0; musicAt = ac.currentTime + .12;
+      scheduleBirthday();
+      musicTimer = setInterval(scheduleBirthday, 150);
+    },
+    stopBirthday() {
+      clearInterval(musicTimer); musicTimer = null;
+      musicVoices.forEach(voice => { try { voice.stop(); } catch (e) { /* already ended */ } });
+      musicVoices.clear();
+      if (musicBus) musicBus.disconnect();
+      musicBus = null;
+    },
 
     type() { tone({ type: 'square', f0: 620 + Math.random() * 160, f1: 480, dur: 0.045, gain: 0.10 }); },
     key() { tone({ type: 'triangle', f0: 880, f1: 1240, dur: 0.07, gain: 0.16 }); },

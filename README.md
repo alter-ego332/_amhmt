@@ -6,13 +6,141 @@ phân rã thành từng con chữ trong tên nàng, cuốn vào cơn lốc quanh
 rồi ghép lại thành chính bức chân dung ấy — vẽ hoàn toàn bằng chữ, đủ 24-bit RGB.
 Rồi màn diễn chưa dừng ở đó: chữ rơi xuống một lần nữa và dựng lên cô gái trong
 tranh, cô tặng công chúa một bó hoa, hai nhân vật đi ra cửa sổ, và pháo hoa viết
-**THE END** lên bầu trời đêm.
+**HAPPY BIRTHDAY** lên bầu trời đêm. Máy quay tiếp tục bay lên để mở **Chương II:
+Sinh nhật giữa những vì sao** — vòng quay hoàng đạo, ký ức Thiên Bình, mưa sao băng
+và một lá thư điều ước được lưu thật trên server.
 
 ## Chạy thử
 
-Mở thẳng `index.html` bằng trình duyệt. **Không cần server.**
-Hai ảnh nguồn được nhúng sẵn dưới dạng data-URI trong `js/assets.data.js`, nên
-canvas không bị "tainted" và nút *lưu ảnh* vẫn hoạt động khi chạy từ `file://`.
+Yêu cầu **Node.js 18+**, không cần cài thư viện hay build:
+
+```powershell
+node tools/serve.js
+# Hoặc: npm start (không cần npm install)
+```
+
+- Cả câu chuyện: `http://127.0.0.1:8123/`.
+- Mở riêng chương sinh nhật: `http://127.0.0.1:8123/?chapter=birthday`.
+- Trong màn cũ cũng có nút **✧ chương sinh nhật** để vào thẳng chương mới.
+- Nhạc **Happy Birthday** được tổng hợp bằng Web Audio theo phong cách hộp nhạc,
+  không tải MP3 hay gọi dịch vụ bên ngoài. Trình duyệt có thể đợi lần bấm đầu tiên
+  mới phát âm thanh. Nút nhạc tắt cả nhạc nền lẫn hiệu ứng.
+- `file://` chỉ dành cho xem thử; gửi điều ước cần chạy server ở trên.
+
+## Ảnh và lời nhắn
+
+Đặt đúng **10 ảnh**, `1.jpg` đến `10.jpg`, cạnh `index.html`.
+Ảnh trước đây tên `11.jpg` đã được đổi thành **`8.jpg`**, giữ nguyên dữ liệu ảnh.
+Mỗi ảnh gắn với một trong 10 điểm sao; không có điểm hay khung ảnh thứ 11.
+
+Mỗi điểm nối mở một ảnh trong khung **landscape 16:9**; ảnh dọc được giữ trọn bằng
+`object-fit: contain`, phần nền là bản mờ của chính ảnh đó. Không cắt mất khuôn mặt.
+Các lời nhắn hồi tưởng nằm trong `MEMORIES` ở `js/birthday.js`; chỉnh tại đó để thay
+lời nhắn chung bằng kỷ niệm riêng của hai người. 10 điểm là minh họa chiếc cân
+Thiên Bình, không phải bản đồ thiên văn chính xác.
+
+## Vòng quay 3D và lá thư cuối
+
+- Màn đầu giữ bí mật cung hoàng đạo: không có nhãn hay màu đánh dấu riêng cho
+  Thiên Bình. Sau màn nạp phép và vòng quay dừng nhầm, kết quả mới được bật mí.
+- Vòng quay là nhiều lớp CSS 3D có bề dày, quả cầu trung tâm và các vòng thiên văn
+  nghiêng trong không gian. Chòm sao dùng tọa độ XYZ và phép chiếu phối cảnh;
+  các nút chạm đi theo chính tọa độ chiếu, có thể rê chuột để đổi góc nhìn.
+  Mã không gian nằm trong `js/birthday-space.js`, không tải engine từ CDN.
+- Đủ 12 hình chòm sao minh họa nằm trên vòng quay và cùng xuất hiện khi chuyển
+  sang mưa sao băng. Các điểm sáng được giữ nguyên xuyên suốt, không xóa rồi tạo
+  lại một đợt hạt khác. Lộ trình ở `js/birthday-sky.js`:
+  **0–1,45 s** chuyển từ bản đồ ký ức ra trời sao; **1,7–4,7 s** các đường nối
+  tan dần, sao tụ theo đường cong; **4,2 s trở đi** từng ngôi sao tăng tốc thành
+  vệt sáng; **7,6 s** lời mời ước xuất hiện khi sao vẫn đang bay.
+- Vòng quay tăng và giảm tốc bằng smootherstep; cùng một đồng hồ RAF điều khiển
+  các nhịp cảnh. Quỹ đạo tính theo thời gian, không phụ thuộc màn hình 30/60/120 Hz.
+  Tạm dừng nhịp khi tab ẩn. Khung sao dùng transform thay vì cập nhật left/top
+  mỗi frame; ánh sáng và đuôi sao được vẽ sẵn để tránh tạo gradient liên tục.
+- Mưa sao băng dày hơn, có nhiều lớp tốc độ và độ sâu; giới hạn số hạt trên
+  điện thoại và giảm chuyển động khi hệ thống bật `prefers-reduced-motion`.
+- Chỉ sau khi server xác nhận lưu thành công, Miu mới vung đũa, gấp và niêm phong
+  lá thư điều ước, rồi đưa thư cùng những vì sao bay lên trời.
+- Cuối cùng là phong thư riêng để công chúa chạm mở. Lời thư đã được biên tập
+  nhẹ nhàng, giữ ý lời chúc ban đầu, xưng hô “Gửi Minh Thư”. Nội dung nằm trong
+  `PERSONAL_LETTER` ở `js/birthday.js`; các lời ảnh nằm trong `MEMORIES`.
+
+## Lưu và xem điều ước
+
+`POST /api/wishes` nhận JSON `{ requestId, name, wish }`. Server kiểm tra dữ liệu,
+lưu UTF-8 vào **`.private/wishes.jsonl`** rồi mới trả xác nhận. Gửi lại cùng mã thư
+sau mất kết nối không tạo bản sao, kể cả sau khi restart server.
+
+Chạy ngay trên máy server để xem thư (mốc giờ Việt Nam):
+
+```powershell
+node tools/read-wishes.js
+node tools/read-wishes.js --json
+# Terminal thứ hai: thư mới hiện ngay khi server nhận, không in trùng khi gửi lại
+node tools/read-wishes.js --watch
+# Hoặc: npm run inbox:watch
+```
+
+Hộp thư không có URL đọc công khai. `.private/` được bỏ qua bởi Git và không được
+static server phục vụ. Form nói rõ điều ước sẽ được gửi đến người chuẩn bị món quà.
+Tên tối đa 80 ký tự, điều ước tối đa 2000 ký tự; không lưu IP, cookie hay dữ liệu
+theo dõi vào thư. Bản nháp được giữ trong tab qua `sessionStorage` và xóa sau khi
+server xác nhận. Mất mạng hoặc lỗi lưu giữ form lại, không hiện màn thành công.
+
+Server đầy đủ nằm ở **`tools/serve.js`**: phục vụ cả giao diện và API, không cần
+dịch vụ thứ ba. Giữ tiến trình `npm start` chạy để nhận thư; lệnh xem hộp thư chạy
+trong terminal riêng trên cùng máy server. Tắt server không xóa thư đã nhận.
+Nếu đặt `WISH_DATA_DIR`, dùng cùng giá trị này cho server và lệnh đọc thư.
+
+**Vận hành:** dùng một tiến trình Node cho một hộp thư; khi triển khai cần ổ đĩa
+bền vững và sao lưu `.private/`. Có thể cấu hình `PORT`, `HOST`, `WISH_DATA_DIR`.
+`HOST` mặc định là `127.0.0.1`; khi đưa lên host/container đặt `HOST=0.0.0.0`
+theo cấu hình hạ tầng, đặt sau HTTPS. `WISH_DATA_DIR` nên trỏ tới thư mục dữ liệu
+riêng, ngoài các thư mục public (`css`, `js`, `assets`).
+
+## Đưa lên GitHub Pages
+
+Chỉ dùng Pages cho bản xem giao diện. **Chức năng nhận điều ước cần Node server**,
+nên bản hoàn chỉnh nên chạy frontend và API cùng origin bằng `tools/serve.js`.
+Deploy `index.html`, `css/`, `js/`, ảnh `1.jpg`–`10.jpg`, `tools/serve.js` và
+`tools/read-wishes.js`; không đưa dữ liệu điều ước hoặc ảnh kiểm thử lên public.
+
+## Kiểm thử chương mới
+
+```powershell
+node --test tools/test-wishes.js
+node --test tools/test-motion.js
+node tools/test-birthday.js
+node tools/test-birthday.js --story
+node tools/test-birthday.js --frames
+# So sánh khi tắt tăng tốc đồ họa:
+node tools/test-birthday.js --frames --software
+```
+
+Kiểm thử trình duyệt cần Node.js 22+ và Microsoft Edge; đường dẫn Edge khác máy
+có thể đặt qua `EDGE_PATH`. Chạy headless, dùng hồ sơ và hộp thư riêng trong
+`.test-data/`, tự dọn sau khi chạy; không ghi điều ước giả vào hộp thư thật.
+Ảnh kiểm chứng nằm ở `.shots/birthday-*.png`.
+`--frames` đo riêng desktop 1440×1000 và viewport mobile 390×844, không chụp ảnh
+trong lúc đo. Báo cáo `.shots/birthday-frame-report.json` gồm từng frame, FPS trung
+bình theo cảnh, khoảng cách frame p50/p95/p99, thời gian JS+canvas p95 và số khoảng
+trễ trên 34 ms. Mặc định dùng tăng tốc đồ họa của Edge; `--software` tắt GPU để
+kiểm tra thêm tình huống máy yếu. Viewport mobile không phải điện thoại thật và
+headless không bảo đảm FPS trên mọi thiết bị. Bật `?chapter=birthday&profile=frames` để xem `MK.Birthday.frameStats` trên
+trình duyệt của mình. Bình thường không thu thập số đo này và không gửi nó lên server.
+Ba ảnh `birthday-transition-01-zodiac.png`, `02-gather.png`, `03-release.png` ghi
+các nhịp chính. Kiểm thử toán học kiểm tra liên tục ở các điểm nối quỹ đạo.
+`--story` kiểm tra thêm đường đi từ cổng cũ, encore và pháo hoa đến chương mới.
+`tools/shot.js` là script chụp màn cũ, vẫn giữ các mốc credits của phiên bản trước.
+
+**Về font.** Bức tranh chữ phụ thuộc vào font monospace của máy người xem.
+Chuỗi font giờ ưu tiên đúng một họ cho mỗi hệ: `Consolas` (Windows) ·
+`Menlo` (macOS) · `DejaVu / Liberation Mono` (Linux) · `Roboto Mono` (Android),
+tất cả đều cùng độ đậm; `Courier New` chỉ là phương án chót. Quan trọng hơn:
+`advanceRatio()` **đo bề rộng thật** của font đã thắng lúc chạy thay vì giả định
+`0.60 em`, nên lưới chữ luôn vừa khít dù người xem dùng máy gì. Đo thử: Consolas
+`0,550` · Courier New `0,600`, lượng mực chênh nhau chỉ ~3% nên tông tranh gần
+như không đổi.
 
 ## Màn kịch
 
@@ -30,11 +158,17 @@ canvas không bị "tainted" và nút *lưu ảnh* vẫn hoạt động khi ch�
 | 9 | **Mưa chữ** | Từng con chữ buông khỏi bức tranh và rơi xuống, chồng thành đống dưới sàn. Số chữ dư ra tan thành đốm sáng. |
 | 10 | **Chibi hiện hình** | Chữ bay lên từ dưới chân trở lên, xếp thành hình cô gái, rồi kết tinh thành nhân vật thật lấy từ character sheet. |
 | 11 | **Bó hoa** | Cô gái trong tranh triệu hồi bó hoa rồi tặng công chúa. |
-| 12 | **THE END** | Hai nhân vật cùng đi ra cửa sổ lâu đài. Máy quay đẩy vào ô cửa, cảnh chuyển ra bầu trời đêm, pháo hoa bay lên xếp thành chữ **THE END**. |
-| 13 | **Credit** | Bảng credit cuộn lên trên nền pháo hoa: ý tưởng · kịch bản · thực hiện **Minh Quy — aka ruathu2**; hình ảnh đại diện **Công chúa Minh Thư**; dẫn chuyện **Miu Pháp Sư**. Chạm vào để cuộn nhanh. |
-| 14 | **After credit** | *"Hẹn gặp lại người ở show biểu diễn sắp tới — vào sinh nhật của người."* · **COMING SOON** |
+| 12 | **Pháo hoa sinh nhật** | Hai nhân vật đi ra cửa sổ. Máy quay tiến vào bầu trời, pháo hoa viết **HAPPY BIRTHDAY**, rồi tiếp tục chuyển lên trời sao. |
+| 13 | **Lời mời của vệ sĩ mèo** | Miu mời công chúa bấm nút đánh thức vòng tròn 12 cung hoàng đạo. |
+| 14 | **Một nhịp trêu đùa** | Vòng quay dừng nhầm ở Bọ Cạp, nhảy lại Thiên Bình rồi zoom vào đúng cung của công chúa. |
+| 15 | **10 miền ký ức 3D** | Chạm từng điểm sao để xem ảnh và lời nhắn; các đường nối sáng dần. Có thể xem lại theo thứ tự bất kỳ, rê chuột để đổi góc nhìn. |
+| 16 | **Mưa sao băng** | Khi đủ 10 điểm, các điểm nối và trời sao tụ lại rồi tỏa thành mưa sao băng dày đặc. |
+| 17 | **Ước một điều** | Miu mời công chúa nhắm mắt ước. Người xem tự bấm tiếp khi sẵn sàng, không bị đồng hồ thúc giục. |
+| 18 | **Lá thư gửi vũ trụ** | Form gửi tên và điều ước về server; có trạng thái đang gửi, lỗi và thử lại. |
+| 19 | **Phép thuật gửi thư** | Sau khi lưu thành công, Miu gấp thư, niêm phong và phù phép thư bay cùng các vì sao. |
+| 20 | **Lá thư dành riêng cho em** | Chạm mở phong thư để đọc lời chúc riêng, sau đó ngắm lại kỷ niệm hoặc xem lại từ đầu. |
 
-Nút điều khiển ở góc phải trên: âm thanh · bỏ qua · so sánh ảnh gốc · **soi tranh** · lưu ảnh PNG · diễn lại.
+Nút điều khiển màn cũ: âm thanh · bỏ qua · **chương sinh nhật** · so sánh ảnh gốc · **soi tranh** · lưu ảnh PNG · diễn lại.
 
 ## Vì sao bản trong cảnh không "nét" bằng text-image.com
 
@@ -164,6 +298,8 @@ tools/                 tiện ích dựng asset + bộ test headless
 | `node tools/sheet-scan.js` | Tách character sheet thành các thành phần rời |
 | `node tools/sheet-cut.js` | Cắt & đóng gói các tư thế cần dùng |
 | `node tools/measure-ref.js [url]` | Đo một trang text-image để đối chiếu thông số |
+| `node tools/serve.js [cổng]` | Server tĩnh, để thử đúng điều kiện GitHub Pages |
+| `MK_URL=http://... node tools/shot.js` | Chạy bộ test qua HTTP thay vì `file://` |
 | `node tools/render.js <file.html> [tên]` | Chụp bất kỳ trang html cục bộ nào |
 | `MK_MARKS=9000,17000 node tools/peek.js` | Chụp nhiều mốc thời gian trong màn kết |
 

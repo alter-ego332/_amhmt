@@ -1,0 +1,9 @@
+.shots/
+node_modules/
+*.log
+.private/
+.test-data/
+artifacts/
+.env
+.env.*
+!.env.example

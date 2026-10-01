@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>✧ Lâu Đài Phép Thuật — dành tặng công chúa Minh Thư ✧</title>
-<meta name="description" content="Một bức chân dung được vẽ lại bằng chính tên của nàng, trong đủ 16.777.216 sắc màu RGB.">
+<meta name="description" content="Dành tặng công chúa Minh Thư: một bí mật giữa trời sao, mười miền ký ức và một lá thư sinh nhật.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%E2%9C%A7%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/birthday.css">
 </head>
 <body>
 
@@ -34,6 +36,7 @@
   <div id="controls">
     <button id="btn-sound" class="ctl" title="bật / tắt âm thanh">🔊</button>
     <button id="btn-skip" class="ctl wide" title="xem ngay kết quả">⏭ bỏ qua</button>
+    <button id="btn-birthday" class="ctl wide" title="đi thẳng đến chương sinh nhật">✧ chương sinh nhật</button>
     <button id="btn-compare" class="ctl wide" title="đối chiếu với ảnh gốc">👁 so sánh</button>
     <button id="btn-zoom" class="ctl wide" title="xem bức tranh ở độ phân giải đầy đủ">🔍 soi tranh</button>
     <button id="btn-save" class="ctl wide" title="tải bức tranh chữ về máy">💾 lưu ảnh</button>
@@ -96,6 +99,9 @@
   <!-- ===== stage 0: the magic console ===== -->
   <div id="terminal"></div>
 
+  <!-- Chapter II is built from local photographs, without third-party embeds. -->
+  <section id="birthday" hidden aria-label="Chương hai: Sinh nhật giữa những vì sao"></section>
+
   <script src="js/assets.data.js"></script>
   <script src="js/util.js"></script>
   <script src="js/audio.js"></script>
@@ -108,6 +114,9 @@
   <script src="js/fx.js"></script>
   <script src="js/sky.js"></script>
   <script src="js/dialogue.js"></script>
+  <script src="js/birthday-space.js"></script>
+  <script src="js/birthday-sky.js"></script>
+  <script src="js/birthday.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

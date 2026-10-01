@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>
+<pre id="out" style="background:#120a20;color:#e9dcff;font:13px monospace;padding:12px;margin:0"></pre>
+<script src="../js/util.js"></script>
+<script src="../js/assets.data.js"></script>
+<script src="../js/mosaic.js"></script>
+<script>
+const stacks = {
+  'as shipped (Consolas first)': MK.Mosaic.FONT_STACK,
+  'macOS-like (Menlo only)': 'Menlo, monospace',
+  'Linux-like (DejaVu only)': '"DejaVu Sans Mono", monospace',
+  'worst case (Courier New)': '"Courier New", monospace',
+  'bare generic': 'monospace',
+};
+const lines = [];
+for (const [label, stack] of Object.entries(stacks)) {
+  const g = document.createElement('canvas').getContext('2d');
+  g.font = 'bold 200px ' + stack;
+  const adv = g.measureText('m').width / 200;
+  // how much ink a lower-case run lays down, as a share of its cells
+  const S = 200;
+  const c2 = document.createElement('canvas'); c2.width = c2.height = S;
+  const g2 = c2.getContext('2d', { willReadFrequently: true });
+  g2.font = 'bold 100px ' + stack;
+  g2.textAlign = 'center'; g2.textBaseline = 'middle';
+  g2.fillStyle = '#fff'; g2.fillText('m', S/2, S/2);
+  const d = g2.getImageData(0,0,S,S).data;
+  let ink = 0; for (let i=3;i<d.length;i+=4) ink += d[i]/255;
+  lines.push(label.padEnd(30) + ' advance=' + adv.toFixed(3)
+    + '  ink(m@100px)=' + Math.round(ink));
+}
+lines.push('');
+lines.push('runtime advanceRatio() = ' + MK.Mosaic.advanceRatio().toFixed(3));
+document.getElementById('out').textContent = lines.join('\n');
+</script></body></html>

@@ -8,7 +8,7 @@ const os = require('os');
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const PORT = 9333;
 const OUT = path.join(__dirname, '..', '.shots');
-const URL_ = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g, '/');
+const URL_ = process.env.MK_URL || ('file:///' + path.join(__dirname, '..', 'index.html').split(path.sep).join('/'));
 
 fs.mkdirSync(OUT, { recursive: true });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'mk-edge-'));

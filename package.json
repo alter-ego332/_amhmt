@@ -1,0 +1,15 @@
+{
+  "name": "minh-thu-magic",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Birthday sky and a private, persistent wish inbox",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node tools/serve.js",
+    "inbox": "node tools/read-wishes.js",
+    "inbox:watch": "node tools/read-wishes.js --watch",
+    "test": "node --test tools/test-wishes.js tools/test-motion.js",
+    "test:browser": "node tools/test-birthday.js",
+    "test:frames": "node tools/test-birthday.js --frames"
+  }
+}

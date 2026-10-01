@@ -295,6 +295,9 @@ window.MK = window.MK || {};
     if (dt > 0.1) dt = 0.1;
     const t = now / 1000;
 
+    // The birthday chapter owns its own sky; do not render two shows at once.
+    if (MK.Birthday && MK.Birthday.active) return;
+
     if (state.started) {
       state.fpsAcc += dt; state.fpsN++;
       if (state.fpsN > 90) {
@@ -701,23 +704,16 @@ window.MK = window.MK || {};
     guard(id);
     state.skyFade = 1;
 
-    /* --- fireworks write it out --- */
+    /* --- the fireworks open a new chapter rather than ending the story --- */
     MK.Audio.fanfare();
-    MK.Sky.writeText('THE END', state.skyClock + 1.1);
+    MK.Sky.writeText('HAPPY BIRTHDAY', state.skyClock + 1.1);
     await step(id, 1000);
     MK.Sky.ambient();
     state.encoreDone = true;
     document.body.classList.add('ended');
 
-    /* --- credits, then the stinger --- */
-    await step(id, 4200);
-    await rollCredits(id);
-    guard(id);
-    await step(id, 700);
-    MK.Audio.chime();
-    const ac = document.getElementById('aftercredit');
-    ac.classList.add('show');
-    requestAnimationFrame(() => ac.classList.add('in'));
+    await step(id, 6200);
+    MK.Birthday.start({ onReplay: restart });
   }
 
   /* ================= credits ================= */
@@ -824,7 +820,7 @@ window.MK = window.MK || {};
   function hiResMosaic() {
     if (state.hiRes) return state.hiRes;
     const fontPx = 9;
-    const cellW = Math.max(4, Math.round(fontPx * 0.60));
+    const cellW = Math.max(4, Math.round(fontPx * MK.Mosaic.advanceRatio()));
     const width = hiCols() * cellW;
     const height = Math.round(width / AR);
     state.hiRes = MK.Mosaic.build({
@@ -1086,6 +1082,16 @@ window.MK = window.MK || {};
       skipToEnd();
     });
 
+    q('btn-birthday').addEventListener('click', () => {
+      if (!state.started) return;
+      MK.Audio.unlock();
+      state.runId++;
+      MK.Dialogue.hide();
+      document.getElementById('finale').classList.remove('show');
+      document.getElementById('viewer').classList.remove('show');
+      MK.Birthday.start({ onReplay: restart });
+    });
+
     q('btn-compare').addEventListener('click', e => {
       state.showOriginal = !state.showOriginal;
       e.currentTarget.classList.toggle('on', state.showOriginal);
@@ -1135,6 +1141,7 @@ window.MK = window.MK || {};
   }
 
   function resetEncore() {
+    if (MK.Birthday) MK.Birthday.reset();
     state.cam.x = state.w / 2; state.cam.y = state.h / 2; state.cam.zoom = 1;
     state.skyFade = 0; state.skyClock = 0; state.ambientT = 0;
     state.partsFade = 1;
@@ -1224,6 +1231,16 @@ window.MK = window.MK || {};
     bindUI();
     bindViewer();
 
+    // An explicit preview link, also useful when sharing only the new chapter.
+    if (new URLSearchParams(location.search).get('chapter') === 'birthday') {
+      await ready;
+      state.started = true;
+      document.body.classList.add('playing');
+      document.getElementById('terminal').style.display = 'none';
+      MK.Birthday.start({ onReplay: restart });
+      return;
+    }
+
     MK.Terminal.start(async (name) => {
       state.name = name;
       await ready;
@@ -1259,6 +1276,7 @@ window.MK = window.MK || {};
     after: !!document.getElementById('aftercredit').classList.contains('in'),
     chibi: state.chibi ? +state.chibi.alpha.toFixed(2) : null,
     sky: +state.skyFade.toFixed(2),
+    birthday: MK.Birthday ? MK.Birthday.phase : 'off',
     degraded: state.degraded,
   });
 

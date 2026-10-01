@@ -19,7 +19,25 @@ MK.Mosaic = (function () {
 
   // Consolas is what the reference uses, and for good reason: it was drawn
   // for small screen sizes.  Courier New at 8px is spindly and washes out.
-  const FONT_STACK = 'Consolas, "DejaVu Sans Mono", "Liberation Mono", "Courier New", monospace';
+  /* One family per platform, all of them in the same weight class as
+     Consolas: Menlo on macOS, DejaVu/Liberation on Linux, Roboto Mono on
+     Android.  Courier New is the last resort only - it is far thinner and
+     makes the mosaic look washed out. */
+  const FONT_STACK = 'Consolas, Menlo, "DejaVu Sans Mono", "Liberation Mono", '
+    + '"Roboto Mono", "Droid Sans Mono", "Courier New", monospace';
+
+  /* Whatever font actually won, measure its real advance width instead of
+     assuming 0.60 em.  The letter grid is built from this, so a visitor on
+     a machine without Consolas still gets cells that fit the glyphs. */
+  let ADV_CACHE = 0;
+  function advanceRatio() {
+    if (ADV_CACHE) return ADV_CACHE;
+    const g = U.makeCanvas(8, 8).getContext('2d');
+    g.font = 'bold 200px ' + FONT_STACK;
+    const w = g.measureText('m').width / 200;
+    ADV_CACHE = (w > 0.4 && w < 0.85) ? w : 0.60;
+    return ADV_CACHE;
+  }
 
   /* ---- kill the anti-aliased fringe ----
      Grey halos around a 10px glyph are what make a text mosaic look
@@ -130,7 +148,7 @@ MK.Mosaic = (function () {
     //  · ~1.12 em - the full-resolution view, looked at as TEXT.  Rows need
     //    real air or a 9px glyph overlaps its neighbour and the word stops
     //    being readable.  (The reference page uses 9px type on 10px rows.)
-    const ADV = 0.60, LINE = opts.line || 0.72;
+    const ADV = advanceRatio(), LINE = opts.line || 0.72;
     // an explicit fontPx lets a second shape reuse the exact letter size of
     // the first, so a morph never has to resize the glyphs mid-flight
     const fontPx = opts.fontPx
@@ -268,5 +286,5 @@ MK.Mosaic = (function () {
     };
   }
 
-  return { build, FONT_STACK, hardenAlpha };
+  return { build, FONT_STACK, hardenAlpha, advanceRatio };
 })();
