@@ -65,7 +65,69 @@ Thiên Bình, không phải bản đồ thiên văn chính xác.
   nhẹ nhàng, giữ ý lời chúc ban đầu, xưng hô “Gửi Minh Thư”. Nội dung nằm trong
   `PERSONAL_LETTER` ở `js/birthday.js`; các lời ảnh nằm trong `MEMORIES`.
 
-## Lưu và xem điều ước
+## Hộp thư online · GitHub Pages + Cloudflare
+
+- Trang quà: **https://alter-ego332.github.io/_amhmt/**.
+- Hộp thư riêng: **https://amhmt-wishes.minh-thu-magic.workers.dev/admin**.
+- API: `POST https://amhmt-wishes.minh-thu-magic.workers.dev/api/wishes`.
+- Kiểm tra API/database: `GET /api/health` trên cùng địa chỉ Worker.
+
+Điều ước gửi từ GitHub Pages được lưu trong **Cloudflare D1 → `amhmt-wishes` → bảng
+`wishes`**, không nằm trong GitHub hay file JSONL trên máy. Backend vẫn nhận thư khi
+máy tính tắt. Mở trang `/admin`, nhập khóa riêng, bấm **Mở hộp thư**; bấm **Làm mới**
+để xem thư vừa gửi. Hộp thư có phân trang, giờ Việt Nam và nút khóa lại.
+
+Khóa quản trị được tạo ngẫu nhiên, lưu riêng ở máy triển khai:
+
+```powershell
+notepad .private/online-admin-token.txt
+```
+
+Chỉ lấy khóa từ file trên để nhập vào trang quản trị HTTPS; không dán vào GitHub,
+chat, URL hoặc `js/site-config.js`. Khóa chỉ giữ trong bộ nhớ tab, không lưu vào
+localStorage/cookie. Tải lại trang cần nhập lại. Mất khóa có thể đặt khóa mới qua
+Cloudflare → Workers & Pages → `amhmt-wishes` → Settings → Variables and Secrets
+→ `ADMIN_TOKEN` (chuỗi ngẫu nhiên ít nhất 32 ký tự); dữ liệu thư vẫn giữ nguyên.
+
+`backend/worker.mjs` xử lý API, `backend/admin.*` là giao diện hộp thư và
+`backend/migrations/` chứa schema D1. Worker chỉ trả thành công sau khi D1 xác nhận
+ghi. `requestId` duy nhất giúp gửi lại không tạo thư trùng. Mã quản trị là
+**Cloudflare Secret**, không ở source/public config. API đọc đòi khóa Bearer;
+API ghi cho phép CORS đúng origin `https://alter-ego332.github.io`, không dùng `*`.
+CORS không phải xác thực và không phân biệt đường dẫn repo trên cùng origin.
+Chống gửi dồn: 20 yêu cầu ghi mới/10 phút/IP, 1000/ngày cho toàn hộp thư. Giới hạn
+ngày tính theo UTC; thử lại thư đã lưu vẫn được. Chỉ lưu HMAC IP theo cửa sổ thời
+gian trong bảng giới hạn, dọn sau tối đa khoảng một ngày vào lần gửi kế tiếp;
+không lưu IP trong thư và không ghi nội dung thư vào log ứng dụng.
+
+### Cập nhật backend
+
+Dùng Node.js **22+** cho Wrangler (Node 18+ vẫn chạy server local không cần npm install):
+
+```powershell
+npm.cmd ci
+# Chỉ khi chưa đăng nhập Cloudflare:
+npx.cmd wrangler login --scopes account:read user:read workers_scripts:write d1:write
+npm.cmd run test:cloud
+npm.cmd run cloud:migrate
+npm.cmd run cloud:deploy
+```
+
+`backend/wrangler.jsonc` đã trỏ tới database của dự án này. Không tạo database mới
+khi cập nhật. Script `node tools/cloud-secrets.cjs` gửi lại hai khóa từ `.private/`
+lên Worker qua stdin (không in khóa), dùng khi thiết lập lại secrets. Khi cần sao lưu,
+xuất database vào **thư mục riêng**; không commit bản sao:
+
+```powershell
+npx.cmd wrangler d1 export DB --config backend/wrangler.jsonc --remote --output "$PWD/.private/online-wishes-backup.sql"
+```
+
+Frontend đọc địa chỉ API công khai từ `js/site-config.js`. Nếu đổi Worker URL phải
+cập nhật file này; nếu đổi domain frontend phải cập nhật `ALLOWED_ORIGINS` rồi
+deploy Worker. Không cần thêm token quản trị vào frontend. GitHub Pages chỉ host
+giao diện; Cloudflare chạy backend/database độc lập. Deploy code không xóa D1.
+
+## Lưu và xem điều ước khi chạy local
 
 `POST /api/wishes` nhận JSON `{ requestId, name, wish }`. Server kiểm tra dữ liệu,
 lưu UTF-8 vào **`.private/wishes.jsonl`** rồi mới trả xác nhận. Gửi lại cùng mã thư
@@ -98,12 +160,9 @@ bền vững và sao lưu `.private/`. Có thể cấu hình `PORT`, `HOST`, `WI
 theo cấu hình hạ tầng, đặt sau HTTPS. `WISH_DATA_DIR` nên trỏ tới thư mục dữ liệu
 riêng, ngoài các thư mục public (`css`, `js`, `assets`).
 
-## Đưa lên GitHub Pages
-
-Chỉ dùng Pages cho bản xem giao diện. **Chức năng nhận điều ước cần Node server**,
-nên bản hoàn chỉnh nên chạy frontend và API cùng origin bằng `tools/serve.js`.
-Deploy `index.html`, `css/`, `js/`, ảnh `1.jpg`–`10.jpg`, `tools/serve.js` và
-`tools/read-wishes.js`; không đưa dữ liệu điều ước hoặc ảnh kiểm thử lên public.
+Khi mở `localhost` hoặc `127.0.0.1`, frontend dùng API Node và hộp thư local,
+không gửi thư thử lên D1. File `.private/wishes.jsonl` có sẵn không tự chuyển lên
+Cloudflare; hai hộp thư được giữ tách biệt. Dữ liệu cũ trên máy giữ nguyên.
 
 ## Kiểm thử chương mới
 

@@ -1,0 +1,23 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "amhmt-wishes",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://alter-ego332.github.io"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "amhmt-wishes",
+    "database_id": "e8d1c534-b027-450e-a10d-bffc3ccaffbe",
+    "migrations_dir": "migrations"
+  }],
+  "rules": [{
+    "type": "Text",
+    "globs": ["**/admin.html", "**/admin.css", "**/admin.js"],
+    "fallthrough": true
+  }]
+}

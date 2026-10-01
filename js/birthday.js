@@ -423,7 +423,7 @@ MK.Birthday = (() => {
     requestController.signal.addEventListener('abort',abort,{once:true});
     const timeout=setTimeout(abort,12000);
     try {
-      const response=await fetch('api/wishes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(submission),signal:controller.signal});
+      const response=await fetch(MK.WishAPI.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',body:JSON.stringify(submission),signal:controller.signal});
       const data=await response.json();
       if (!response.ok || !data.ok || !data.id) throw new Error('not-saved');
       if (id!==run) return;
@@ -539,7 +539,7 @@ MK.Birthday = (() => {
   }
 
   async function loadManifest(signal) {
-    if (location.protocol!=='file:') {
+    if (location.protocol!=='file:' && !MK.WishAPI.staticMemories) {
       try {
         const response=await fetch('api/memories',{signal});
         if(response.ok) {

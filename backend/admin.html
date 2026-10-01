@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Hộp thư điều ước · Minh Thư</title>
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="star" aria-hidden="true">✧</div>
+    <p class="eyebrow">NHỮNG LÁ THƯ GỬI VỀ TỪ BẦU TRỜI</p>
+    <h1>Hộp thư điều ước</h1>
+    <p class="intro">Một góc nhỏ để giữ những điều đã gửi cùng các vì sao.</p>
+    <form id="login">
+      <label for="token">Khóa truy cập riêng</label>
+      <input id="token" type="password" required minlength="32" maxlength="256" autocomplete="current-password" spellcheck="false">
+      <button type="submit">Mở hộp thư</button>
+      <p class="hint">Khóa chỉ ở trong bộ nhớ của tab, được xóa khi khóa hộp thư hoặc tải lại trang. Đừng gửi khóa hay ảnh chụp thư cho người khác.</p>
+    </form>
+    <div id="toolbar" hidden>
+      <button id="refresh" type="button">Làm mới</button>
+      <button id="lock" class="secondary" type="button">Khóa hộp thư</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="letters" aria-label="Các điều ước đã nhận"></section>
+    <button id="more" type="button" hidden>Xem thư trước đó</button>
+    <footer>Thời gian hiển thị theo múi giờ Việt Nam · Nội dung chỉ hiện sau khi xác thực.</footer>
+  </main>
+</body>
+</html>
